@@ -15,9 +15,6 @@ import config
 
 router = Router()
 
-
-# ==================== ВХОД В АДМИН-ПАНЕЛЬ ====================
-
 @router.message(Command("admin"))
 async def cmd_admin(message: Message, state: FSMContext):
     if message.from_user.id == config.MAIN_ADMIN_ID:
@@ -39,9 +36,6 @@ async def process_admin_password(message: Message, state: FSMContext):
         await state.clear()
     else:
         await message.answer("❌ <b>Неверный пароль!</b> Попробуйте снова:", reply_markup=get_cancel_keyboard())
-
-
-# ==================== ПОЛЬЗОВАТЕЛИ ====================
 
 @router.message(F.text == "👥 Пользователи")
 async def users_menu(message: Message):

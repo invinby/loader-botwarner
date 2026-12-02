@@ -21,7 +21,6 @@ import config
 from database import db
 from bot import bot
 
-# Импортируем роутеры
 from handlers import features, admin, monitoring
 from handlers.core import router as core_router
 from handlers.features_stats import router as stats_router
@@ -68,9 +67,6 @@ async def setup_storage():
         logger.warning(f"⚠️ Redis недоступен ({e}). Использую MemoryStorage.")
         return MemoryStorage()
 
-
-# ==================== SCHEDULED BROADCAST WORKER ====================
-
 async def scheduled_broadcast_worker():
     """Фоновый планировщик отложенных рассылок"""
     while True:
@@ -105,9 +101,6 @@ async def _safe_send(user_id: int, text: str) -> bool:
     except:
         return False
 
-
-# ==================== STARTUP ====================
-
 async def on_startup():
     """Действия при запуске бота"""
     logger.info("Инициализация базы данных...")
@@ -115,23 +108,17 @@ async def on_startup():
     await db.init_scheduled_table()
     logger.info("База данных готова!")
 
-    # Запускаем фоновые задачи
     asyncio.create_task(features.cleanup_temp_files())
     asyncio.create_task(scheduled_broadcast_worker())
     logger.info("Фоновые задачи запущены")
-
-
-# ==================== MAIN ENTRY POINT ====================
 
 async def start_polling():
     """Запуск в режиме Polling"""
     from bot import check_maintenance, check_ban
 
-    # Настройка FSM storage
     storage = await setup_storage()
     dp = Dispatcher(storage=storage)
 
-    # Регистрируем все роутеры
     dp.include_router(features.router)
     dp.include_router(admin.router)
     dp.include_router(monitoring.router)
@@ -141,7 +128,6 @@ async def start_polling():
     dp.include_router(spam_router)
     dp.include_router(design_router)
 
-    # Middleware — на каждый роутер
     for r in [features.router, admin.router, monitoring.router, core_router,
               stats_router, tickets_router, spam_router, design_router]:
         r.message.middleware(check_ban)
@@ -165,11 +151,9 @@ async def start_webhook():
     from bot import check_maintenance, check_ban
     from aiogram.types import Update
 
-    # Настройка FSM storage
     storage = await setup_storage()
     dp = Dispatcher(storage=storage)
 
-    # Регистрируем роутеры
     dp.include_router(features.router)
     dp.include_router(admin.router)
     dp.include_router(monitoring.router)
@@ -179,7 +163,6 @@ async def start_webhook():
     dp.include_router(spam_router)
     dp.include_router(design_router)
 
-    # Middleware
     for r in [features.router, admin.router, monitoring.router, core_router,
               stats_router, tickets_router, spam_router, design_router]:
         r.message.middleware(check_ban)

@@ -53,15 +53,11 @@ async def process_ticket_message(message: Message, state: FSMContext):
         )
         await state.clear()
 
-        # Уведомить админа
         await notify_admin_new_ticket(ticket_id, message.from_user)
 
     except Exception as e:
         logger.error(f"Ticket creation error: {e}")
         await message.answer("❌ Ошибка при создании тикета. Попробуйте позже.")
-
-
-# ==================== АДМИНКА ТИКЕТОВ ====================
 
 @router.message(F.text == "📋 Тикеты")
 async def admin_tickets(message: Message):

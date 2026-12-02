@@ -19,9 +19,6 @@ import config
 
 router = Router()
 
-
-# ==================== HELP & CONTACT ====================
-
 @router.message(F.text == "ℹ️ Помощь")
 async def show_help(message: Message):
     await message.answer(
@@ -41,9 +38,6 @@ async def show_contact(message: Message):
         "Нажмите кнопку ниже, чтобы написать админу.",
         reply_markup=get_contact_admin_keyboard()
     )
-
-
-# ==================== SOCIAL DOWNLOADER ====================
 
 @router.message(F.text == "📥 Social Downloader")
 async def social_downloader_menu(message: Message, state: FSMContext):
@@ -109,9 +103,6 @@ async def process_social_download(message: Message, state: FSMContext):
             anim_task.cancel()
         await loading_msg.edit_text(f"❌ Ошибка: {str(e)}")
 
-
-# ==================== VIDEO TO ROUND ====================
-
 @router.message(F.text == "⭕ Video → Round")
 async def video_to_round_menu(message: Message, state: FSMContext):
     await message.answer("⭕ Отправьте видео (до 15 сек) для кружочка:")
@@ -144,9 +135,6 @@ async def handle_round_video(message: Message, state: FSMContext):
     except Exception as e:
         await loading_msg.edit_text(f"❌ Ошибка: {str(e)}")
 
-
-# ==================== ASCII ART ====================
-
 @router.message(F.text == "🎨 ASCII Art")
 async def ascii_menu(message: Message):
     await message.answer("🎨 Отправьте фото для ASCII:")
@@ -178,9 +166,6 @@ async def handle_photo(message: Message):
         os.remove(path)
     except Exception as e:
         await msg.edit_text(f"❌ Ошибка: {str(e)}")
-
-
-# ==================== QR ====================
 
 @router.message(F.text == "📊 QR Generator")
 async def qr_menu(message: Message, state: FSMContext):

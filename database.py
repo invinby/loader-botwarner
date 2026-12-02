@@ -12,7 +12,6 @@ class Database:
     async def init_db(self):
         """Инициализация базы данных"""
         async with aiosqlite.connect(self.db_path) as db:
-            # Таблица пользователей
             await db.execute("""
                 CREATE TABLE IF NOT EXISTS users (
                     user_id INTEGER PRIMARY KEY,
@@ -25,7 +24,6 @@ class Database:
                 )
             """)
 
-            # Таблица админов
             await db.execute("""
                 CREATE TABLE IF NOT EXISTS admins (
                     user_id INTEGER PRIMARY KEY,
@@ -35,7 +33,6 @@ class Database:
                 )
             """)
 
-            # Таблица истории скачиваний
             await db.execute("""
                 CREATE TABLE IF NOT EXISTS download_history (
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -47,7 +44,6 @@ class Database:
                 )
             """)
 
-            # Таблица логов
             await db.execute("""
                 CREATE TABLE IF NOT EXISTS logs (
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -59,7 +55,6 @@ class Database:
                 )
             """)
 
-            # Таблица настроек
             await db.execute("""
                 CREATE TABLE IF NOT EXISTS settings (
                     key TEXT PRIMARY KEY,
@@ -67,7 +62,6 @@ class Database:
                 )
             """)
 
-            # Таблица статистики функций
             await db.execute("""
                 CREATE TABLE IF NOT EXISTS function_stats (
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -77,7 +71,6 @@ class Database:
                 )
             """)
 
-            # Таблица тикетов поддержки
             await db.execute("""
                 CREATE TABLE IF NOT EXISTS tickets (
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -92,7 +85,6 @@ class Database:
                 )
             """)
 
-            # Таблица анти-спама
             await db.execute("""
                 CREATE TABLE IF NOT EXISTS spam_log (
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -102,7 +94,6 @@ class Database:
                 )
             """)
 
-            # Таблица настроек дизайна
             await db.execute("""
                 CREATE TABLE IF NOT EXISTS design_settings (
                     key TEXT PRIMARY KEY,
@@ -110,7 +101,6 @@ class Database:
                 )
             """)
 
-            # Таблица мониторинга серверов
             await db.execute("""
                 CREATE TABLE IF NOT EXISTS server_checks (
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -122,7 +112,6 @@ class Database:
                 )
             """)
 
-            # Инициализация настроек по умолчанию
             await db.execute("""
                 INSERT OR IGNORE INTO settings (key, value) VALUES
                 ('admin_password', ?),
@@ -132,7 +121,6 @@ class Database:
                 ('maintenance_duration', '')
             """, (config.ADMIN_PASSWORD, config.MONITORING_PASSWORD))
 
-            # Инициализация дизайна по умолчанию
             await db.execute("""
                 INSERT OR IGNORE INTO design_settings (key, value) VALUES
                 ('welcome_text', '👋 <b>Привет, {name}!</b>\n\nЯ многофункциональный бот с крутыми возможностями'),
@@ -142,8 +130,6 @@ class Database:
             """)
 
             await db.commit()
-
-    # ==================== USERS ====================
 
     async def add_user(self, user_id: int, username: str = None,
                       first_name: str = None, last_name: str = None):
@@ -203,8 +189,6 @@ class Database:
                 row = await cursor.fetchone()
                 return bool(row[0]) if row else False
 
-    # ==================== ADMINS ====================
-
     async def add_admin(self, user_id: int, added_by: int):
         """Добавить админа"""
         async with aiosqlite.connect(self.db_path) as db:
@@ -243,8 +227,6 @@ class Database:
                 rows = await cursor.fetchall()
                 return [dict(row) for row in rows]
 
-    # ==================== DOWNLOAD HISTORY ====================
-
     async def add_download(self, user_id: int, url: str, download_type: str):
         """Добавить запись о скачивании"""
         async with aiosqlite.connect(self.db_path) as db:
@@ -265,8 +247,6 @@ class Database:
             """, (user_id,)) as cursor:
                 rows = await cursor.fetchall()
                 return [dict(row) for row in rows]
-
-    # ==================== LOGS ====================
 
     async def add_log(self, user_id: int, action: str, details: str = ""):
         """Добавить лог"""
@@ -310,8 +290,6 @@ class Database:
             await db.execute("DELETE FROM logs")
             await db.commit()
 
-    # ==================== SETTINGS ====================
-
     async def get_setting(self, key: str) -> Optional[str]:
         """Получить значение настройки"""
         async with aiosqlite.connect(self.db_path) as db:
@@ -354,8 +332,6 @@ class Database:
                 "total_downloads": total_downloads,
                 "banned_users": banned_users
             }
-
-    # ==================== FUNCTION STATS ====================
 
     async def log_function_use(self, user_id: int, function_name: str):
         """Записать использование функции"""
@@ -407,8 +383,6 @@ class Database:
                 rows = await cursor.fetchall()
                 return [dict(row) for row in rows]
 
-    # ==================== TICKETS ====================
-
     async def create_ticket(self, user_id: int, username: str, first_name: str, message: str) -> int:
         """Создать тикет поддержки"""
         async with aiosqlite.connect(self.db_path) as db:
@@ -458,8 +432,6 @@ class Database:
                 rows = await cursor.fetchall()
                 return [dict(row) for row in rows]
 
-    # ==================== SPAM PROTECTION ====================
-
     async def log_spam_action(self, user_id: int, action: str):
         """Записать спам-действие"""
         async with aiosqlite.connect(self.db_path) as db:
@@ -488,8 +460,6 @@ class Database:
             )
             await db.commit()
 
-    # ==================== DESIGN SETTINGS ====================
-
     async def get_design_setting(self, key: str) -> Optional[str]:
         """Получить настройку дизайна"""
         async with aiosqlite.connect(self.db_path) as db:
@@ -515,8 +485,6 @@ class Database:
             async with db.execute("SELECT * FROM design_settings") as cursor:
                 rows = await cursor.fetchall()
                 return {row['key']: row['value'] for row in rows}
-
-    # ==================== SERVER MONITORING ====================
 
     async def add_server_check(self, server_name: str, server_url: str):
         """Добавить сервер для мониторинга"""
@@ -573,8 +541,6 @@ class Database:
                 for row in rows:
                     days[row[0]] = row[1]
                 return days
-
-    # ==================== SCHEDULED BROADCASTS ====================
 
     async def init_scheduled_table(self):
         """Создать таблицу отложенных рассылок"""
@@ -692,6 +658,4 @@ class Database:
                     rows = await cursor.fetchall()
                     return [dict(row) for row in rows]
 
-
-# Singleton instance
 db = Database()

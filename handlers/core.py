@@ -42,7 +42,6 @@ async def cmd_start(message: Message, state: FSMContext):
     is_admin = await db.is_admin(message.from_user.id)
     await message.answer(welcome_text, reply_markup=get_main_menu(is_admin=is_admin))
 
-    # Уведомляем админа о новом пользователе
     settings = await db.get_setting('notify_new_user')
     if settings != 'false':
         is_new = await db.get_user(message.from_user.id)

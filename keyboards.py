@@ -6,9 +6,6 @@ style legend: primary=синий, success=зелёный, danger=красный
 
 from utils.colored_keyboards import colored_reply_markup, colored_inline_markup
 
-
-# ==================== REPLY КЛАВИАТУРЫ (ЦВЕТНЫЕ) ====================
-
 def get_main_menu(is_admin=False):
     """Главное меню — цветные кнопки"""
     buttons = [
@@ -78,9 +75,6 @@ def get_admin_menu():
     ]
 
     return colored_reply_markup(buttons)
-
-
-# ==================== INLINE КЛАВИАТУРЫ (ЦВЕТНЫЕ) ====================
 
 def get_ascii_output_type():
     """Выбор типа вывода ASCII"""

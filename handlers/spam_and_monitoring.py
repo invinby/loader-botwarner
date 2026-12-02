@@ -14,9 +14,6 @@ import config
 
 router = Router()
 
-
-# ==================== SPAM PROTECTION ====================
-
 class SpamProtection:
     def __init__(self):
         self.user_messages = {}
@@ -32,9 +29,6 @@ class SpamProtection:
 
 
 spam_protection = SpamProtection()
-
-
-# ==================== УВЕДОМЛЕНИЯ АДМИНАМ ====================
 
 async def notify_new_user(user_id: int, name: str):
     """Уведомить админа о новом пользователе"""
@@ -62,9 +56,6 @@ async def notify_admin_new_ticket(ticket_id: int, user):
         )
     except Exception as e:
         logger.error(f"Failed to notify admin about ticket: {e}")
-
-
-# ==================== АНТИ-СПАМ МЕНЮ ====================
 
 @router.message(F.text == "🛡️ Анти-спам")
 async def spam_menu(message: Message):

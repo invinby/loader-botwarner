@@ -18,9 +18,6 @@ import config
 
 router = Router()
 
-
-# ==================== ВХОД В МОНИТОРИНГ ====================
-
 @router.message(F.text == "📊 Мониторинг")
 async def monitoring_menu(message: Message, state: FSMContext):
     if message.from_user.id == config.MAIN_ADMIN_ID:
@@ -38,9 +35,6 @@ async def process_monitoring_password(message: Message, state: FSMContext):
         await state.clear()
     else:
         await message.answer("❌ <b>Неверный пароль!</b>", reply_markup=get_cancel_keyboard())
-
-
-# ==================== ТЕКУЩАЯ НАГРУЗКА ====================
 
 @router.callback_query(F.data == "monitor_current")
 async def monitor_current(callback: CallbackQuery):

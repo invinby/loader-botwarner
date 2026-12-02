@@ -73,7 +73,6 @@ class SocialDownloader:
                 info = ydl.extract_info(url, download=True)
                 filename = ydl.prepare_filename(info)
 
-                # Ищем фактический файл
                 base = os.path.splitext(filename)[0]
                 for ext in ['.mp4', '.mkv', '.webm', '.mov']:
                     test_path = base + ext

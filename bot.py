@@ -22,7 +22,6 @@ from utils.video_converter import convert_to_round_video, get_video_duration
 from utils.social_downloader import downloader
 from utils.monitoring import monitor
 
-# Настройка логирования
 logging.basicConfig(
     level=logging.INFO,
     format='%(asctime)s - %(name)s - %(levelname)s - %(message)s',
@@ -33,14 +32,11 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
-# Инициализация бота и диспетчера
 from aiogram.client.default import DefaultBotProperties
 
 bot = Bot(token=config.BOT_TOKEN, default=DefaultBotProperties(parse_mode=ParseMode.HTML))
 dp = Dispatcher()
 router = Router()
-
-# ==================== FSM STATES ====================
 
 class UserStates(StatesGroup):
     waiting_for_ascii_photo = State()
@@ -72,7 +68,6 @@ class AdminStates(StatesGroup):
 
     waiting_for_logs_user_id = State()
 
-    # Новые состояния для админ-панели v2
     waiting_for_server_name = State()
     waiting_for_server_url = State()
     waiting_for_welcome_text = State()
@@ -81,9 +76,6 @@ class AdminStates(StatesGroup):
     waiting_for_scheduled_text = State()
     waiting_for_scheduled_time = State()
     waiting_for_filtered_broadcast = State()
-
-
-# ==================== MIDDLEWARES ====================
 
 async def check_maintenance(handler, event, data):
     """Middleware для проверки режима техобслуживания"""
@@ -125,9 +117,6 @@ async def check_ban(handler, event, data):
         return
 
     return await handler(event, data)
-
-
-# ==================== КОМАНДЫ ====================
 
 # /start команда вынесена в handlers/core.py
 # /admin команда вынесена в handlers/core.py
